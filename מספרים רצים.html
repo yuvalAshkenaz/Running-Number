@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+	<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+</head>
+<body>
+	
+	<h1 class="js-numbers-counter" data-number="2000"></h1>
+	<h2 class="js-numbers-counter" data-number="167"></h2>
+	
+	
+	<script type="text/javascript">
+	//Commas
+	Number.prototype.sumify = function( toFixed, minusBrackets, isDebugger ) {
+		var that = this;
+		var fixedPrasm = typeof toFixed == 'number' ? toFixed : 2;
+		var putBrackets = minusBrackets && this < 0;
+		if( putBrackets )
+			that = that * -1;
+		that = ( Math.round( that * Math.pow( 10, fixedPrasm ) ) ) / ( Math.pow( 10.0, fixedPrasm ) );
+		if( isDebugger )
+			throw new Error(that);
+		if( toFixed ) {
+			that = that.toFixed(fixedPrasm);
+			if( that.endsWith('.00') ) {
+				that = parseInt( that, 10 );
+			}
+		}else{
+			that = parseInt(that); 
+		}
+		that = that.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+		if( putBrackets ) {
+			that = '(' + that + ')';
+		}
+		return that;
+	}
+	String.prototype.endsWith = function( suffix ) {
+		return this.match( suffix + "$" ) == suffix;
+	};
+	
+	//Running numbers
+	jQuery('.js-numbers-counter').each(function () {
+		running_numbers( jQuery(this) );
+	});
+	function running_numbers( self ) {
+		self.prop('Counter',0).animate({
+			Counter: parseInt(self.attr('data-number').replace(/,/g,''),10)
+		}, {
+			duration: 3000,
+			easing: 'swing',
+			step: function ( now ) {
+				self.text( Math.ceil( now ).sumify() ); // sumify() אם לא מעתיקים את הפונקציה של הפסיקים אז למחוק את
+			}
+		});
+	}
+	</script>
+	
+</body>
+</html>
